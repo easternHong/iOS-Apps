@@ -1,0 +1,123 @@
+{
+  "markets": [
+    {
+      "country": "us",
+      "name": "United States",
+      "name_zh": "美国",
+      "region_group": "North America",
+      "currency": "USD",
+      "wtp_tier": "S",
+      "rationale": "全球最大 iOS 营收市场，订阅制成熟，工具与效率类 App 商业化标杆"
+    },
+    {
+      "country": "jp",
+      "name": "Japan",
+      "name_zh": "日本",
+      "region_group": "East Asia",
+      "currency": "JPY",
+      "wtp_tier": "S",
+      "rationale": "人均 iOS 付费意愿极高，订阅与内购留存强，但海外产品本地化门槛较高（机会大）"
+    },
+    {
+      "country": "kr",
+      "name": "South Korea",
+      "name_zh": "韩国",
+      "region_group": "East Asia",
+      "currency": "KRW",
+      "wtp_tier": "A+",
+      "rationale": "移动互联网渗透率高，效率/教育/内容类付费意愿强，对趋势反应极快"
+    },
+    {
+      "country": "gb",
+      "name": "United Kingdom",
+      "name_zh": "英国",
+      "region_group": "Europe",
+      "currency": "GBP",
+      "wtp_tier": "A+",
+      "rationale": "欧洲最大英语 iOS 市场，与美国产品复用率高，适合作为欧洲跳板"
+    },
+    {
+      "country": "de",
+      "name": "Germany",
+      "name_zh": "德国",
+      "region_group": "Europe",
+      "currency": "EUR",
+      "wtp_tier": "A+",
+      "rationale": "欧洲核心高付费市场，用户重视隐私、效率与专业工具，付费后忠诚度高"
+    },
+    {
+      "country": "fr",
+      "name": "France",
+      "name_zh": "法国",
+      "region_group": "Europe",
+      "currency": "EUR",
+      "wtp_tier": "A",
+      "rationale": "西欧重要市场，对本地化语言体验敏感，垂直生活/效率类有差异化空间"
+    },
+    {
+      "country": "ch",
+      "name": "Switzerland",
+      "name_zh": "瑞士",
+      "region_group": "Europe (Top WTP)",
+      "currency": "CHF",
+      "wtp_tier": "S+",
+      "rationale": "全球人均 App Store 消费与 ARPU 长期处于最顶端梯队，小众高价订阅接受度极高"
+    },
+    {
+      "country": "au",
+      "name": "Australia",
+      "name_zh": "澳大利亚",
+      "region_group": "Oceania (Top WTP)",
+      "currency": "AUD",
+      "wtp_tier": "S",
+      "rationale": "人均付费意愿全球前列，英语市场本地化成本极低，常被作为新订阅 App 首发测试区"
+    },
+    {
+      "country": "sg",
+      "name": "Singapore",
+      "name_zh": "新加坡",
+      "region_group": "APAC (Top WTP)",
+      "currency": "SGD",
+      "wtp_tier": "S",
+      "rationale": "亚太人均 GDP 与 iOS 付费能力顶尖，中英双语环境，连接欧美与亚洲需求的最佳观测点"
+    }
+  ],
+  "categories": [
+    {
+      "genre_id": "all",
+      "name": "Overall Top Grossing",
+      "name_zh": "全品类畅销榜",
+      "track_group": "A",
+      "notes": "不设限先看总榜畅销，捕捉最大营收池与跨品类趋势"
+    },
+    {
+      "genre_id": "6007",
+      "name": "Productivity",
+      "name_zh": "效率 (Productivity)",
+      "track_group": "B",
+      "notes": "AI 助手、笔记、PDF、日程、扫描等强订阅赛道"
+    },
+    {
+      "genre_id": "6002",
+      "name": "Utilities",
+      "name_zh": "工具 (Utilities)",
+      "track_group": "B",
+      "notes": "VPN、清理、录音转写、AI 工具、小组件等高毛利高频刚需"
+    },
+    {
+      "genre_id": "6000",
+      "name": "Business",
+      "name_zh": "商务 (Business)",
+      "track_group": "F",
+      "notes": "小众 B2B / 自由职业者 / 发票 / 会议 / 垂直专业办公工具"
+    },
+    {
+      "genre_id": "6015",
+      "name": "Finance",
+      "name_zh": "财务 (Finance)",
+      "track_group": "F",
+      "notes": "记账、预算、税务、投资追踪等高客单价高留存垂直工具"
+    }
+  ],
+  "default_limit": 25
+}

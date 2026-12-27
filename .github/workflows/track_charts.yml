@@ -1,0 +1,71 @@
+name: Track iOS Top Grossing Charts
+
+on:
+  schedule:
+    # Daily check at 02:00 UTC (10:00 SGT/CST).
+    # scripts/check_schedule.py enforces:
+    #   - First 5 snapshots: every 2 days
+    #   - After 5 snapshots: once every 7 days (weekly)
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Entries per chart (country x category)"
+        required: false
+        default: "25"
+      force:
+        description: "Bypass schedule interval check"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check adaptive schedule policy
+        id: schedule
+        run: python3 scripts/check_schedule.py
+
+      - name: Decide whether to run
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.force }}" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Manual dispatch with force=true -> RUN"
+          else
+            echo "run=${{ steps.schedule.outputs.should_run }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Collect Top Grossing charts
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          LIMIT="${{ github.event.inputs.limit || '25' }}"
+          python3 scripts/collect_charts.py --limit "$LIMIT"
+
+      - name: Export CSV and Markdown overview
+        if: steps.gate.outputs.run == 'true'
+        run: python3 scripts/export_reports.py
+
+      - name: Commit updated database and reports
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add db/ios_apps.db data/exports/ reports/latest_overview.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(data): update iOS top grossing snapshot ($(date -u +%Y-%m-%d))"
+            git push
+          fi
