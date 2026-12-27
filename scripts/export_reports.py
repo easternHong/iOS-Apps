@@ -6,10 +6,12 @@ from __future__ import annotations
 import csv
 import json
 import sqlite3
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from classify_apps import ensure_table as ensure_tags_table
 from init_db import DB_PATH
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +38,28 @@ def is_big_company(app_id: str, developer: str | None, patterns: list[str], bloc
     return any(p in dev_lower for p in patterns)
 
 
+def load_business_tags(conn: sqlite3.Connection, max_tags: int = 5) -> dict[str, list[str]]:
+    ensure_tags_table(conn)
+    rows = conn.execute(
+        """
+        SELECT app_id, tag
+        FROM app_business_tags
+        ORDER BY app_id ASC, CASE WHEN source = 'manual' THEN 0 ELSE 1 END, confidence DESC, tag ASC
+        """
+    ).fetchall()
+    mapping: dict[str, list[str]] = {}
+    for app_id, tag in rows:
+        bucket = mapping.setdefault(str(app_id), [])
+        if len(bucket) < max_tags:
+            bucket.append(tag)
+    return mapping
+
+
+def fmt_tags(tags_map: dict[str, list[str]], app_id: str) -> str:
+    tags = tags_map.get(str(app_id), [])
+    return " · ".join(tags) if tags else "-"
+
+
 def export_csv(conn: sqlite3.Connection, query: str, out_path: Path) -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cur = conn.execute(query)
@@ -53,6 +77,7 @@ def export_opportunity_candidates_csv(
     out_path: Path,
     patterns: list[str],
     blocklist: set[str],
+    tags_map: dict[str, list[str]],
 ) -> tuple[int, list[tuple[Any, ...]], list[tuple[Any, ...]]]:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cur = conn.execute(
@@ -63,7 +88,7 @@ def export_opportunity_candidates_csv(
         ORDER BY market_count DESC, avg_rank ASC
         """
     )
-    headers = [d[0] for d in cur.description] + ["is_big_company"]
+    headers = [d[0] for d in cur.description] + ["business_tags", "is_big_company"]
     all_rows = cur.fetchall()
 
     sme_rows: list[tuple[Any, ...]] = []
@@ -74,7 +99,8 @@ def export_opportunity_candidates_csv(
         for row in all_rows:
             app_id, _, developer = row[0], row[1], row[2]
             big = is_big_company(str(app_id), developer, patterns, blocklist)
-            writer.writerow(list(row) + [1 if big else 0])
+            tags_str = " | ".join(tags_map.get(str(app_id), []))
+            writer.writerow(list(row) + [tags_str, 1 if big else 0])
             if big:
                 big_rows.append(row)
             else:
@@ -87,6 +113,7 @@ def generate_overview(
     conn: sqlite3.Connection,
     sme_rows: list[tuple[Any, ...]],
     big_rows: list[tuple[Any, ...]],
+    tags_map: dict[str, list[str]],
 ) -> Path:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     out_path = REPORTS_DIR / "latest_overview.md"
@@ -100,6 +127,12 @@ def generate_overview(
     total_reviews = conn.execute("SELECT COUNT(*) FROM reviews").fetchone()[0]
 
     sme_top20 = sme_rows[:20]
+
+    tag_counter: Counter[str] = Counter()
+    for r in sme_rows:
+        for t in tags_map.get(str(r[0]), []):
+            tag_counter[t] += 1
+    top_business_tags = tag_counter.most_common(15)
 
     pain_candidates = [
         r for r in sme_rows
@@ -126,7 +159,8 @@ def generate_overview(
         f"- **最新快照日期**：`{latest_date}`",
         f"- **报告生成时间**：`{now}`",
         f"- **累计收录 App**：`{total_apps}` 个（其中非游戏 `{non_game_apps}` 个）",
-        f"- **中小开发者过滤**：已过滤大公司 App `{len(big_rows)}` 个，保留中小开发者候选 `{len(sme_rows)}` 个（规则见 `config/big_companies.json`）",
+        f"- **中小开发者过滤**：已过滤大公司 App `{len(big_rows)}` 个（结果中全部保留，未删除），中小开发者候选 `{len(sme_rows)}` 个（规则见 `config/big_companies.json`）",
+        f"- **细分业务标签**：每个 App 自动标注 ≤ 5 个具体业务（规则见 `config/business_tags.json`）",
         f"- **累计榜单快照行**：`{total_snapshots}` 条",
         f"- **已采集公开评论**：`{total_reviews}` 条",
         "",
@@ -143,52 +177,66 @@ def generate_overview(
             "",
             "## 2. 跨市场高频上榜（非游戏 · 中小开发者 Top 20）",
             "",
-            "已移除大公司/巨头产品，并由**中小型开发者产品自动补足 20 条**。这些 App 在多个高付费市场进入畅销榜前列，更贴近中小团队可复制、可切入的真实机会：",
+            "已剔除大公司/巨头产品，并由**中小型开发者产品自动补足 20 条**；每条列出 **≤ 5 个细分业务标签**：",
             "",
-            "| # | App 名称 | 开发者 | 主品类 | 覆盖市场数 | 涉及市场 | 最佳排名 | 平均排名 | 平均评分 |",
-            "| ---: | :--- | :--- | :--- | ---: | :--- | ---: | ---: | ---: |",
+            "| # | App 名称 | 细分业务（≤5） | 开发者 | 覆盖市场数 | 最佳排名 | 平均排名 | 平均评分 |",
+            "| ---: | :--- | :--- | :--- | ---: | ---: | ---: | ---: |",
         ]
     )
     for idx, row in enumerate(sme_top20, start=1):
-        _, name, dev, genre, m_cnt, mkts, best_r, avg_r, avg_rt, _, _ = row
+        app_id, name, dev, _, m_cnt, _, best_r, avg_r, avg_rt, _, _ = row
         rating_str = f"{avg_rt:.2f}" if avg_rt is not None else "-"
-        dev_str = (dev or "-")[:32]
+        dev_str = (dev or "-")[:28]
         lines.append(
-            f"| {idx} | {name} | {dev_str} | {genre or '-'} | {m_cnt} | `{mkts}` | #{best_r} | #{avg_r} | {rating_str} |"
+            f"| {idx} | {name} | {fmt_tags(tags_map, str(app_id))} | {dev_str} | {m_cnt} | #{best_r} | #{avg_r} | {rating_str} |"
         )
 
     lines.extend(
         [
             "",
             "<details>",
-            f"<summary>查看被过滤掉的大公司 App（共 {len(big_rows)} 个，展示前 25 个）</summary>",
+            f"<summary>查看被过滤掉的大公司 App（全部保留，共 {len(big_rows)} 个，展示前 25 个）</summary>",
             "",
-            "| App 名称 | 开发者 | 覆盖市场数 | 最佳排名 |",
-            "| :--- | :--- | ---: | ---: |",
+            "| App 名称 | 细分业务（≤5） | 开发者 | 覆盖市场数 | 最佳排名 |",
+            "| :--- | :--- | :--- | ---: | ---: |",
         ]
     )
     for row in big_rows[:25]:
-        _, name, dev, _, m_cnt, _, best_r, _, _, _, _ = row
-        lines.append(f"| {name} | {dev or '-'} | {m_cnt} | #{best_r} |")
+        app_id, name, dev, _, m_cnt, _, best_r, _, _, _, _ = row
+        lines.append(f"| {name} | {fmt_tags(tags_map, str(app_id))} | {dev or '-'} | {m_cnt} | #{best_r} |")
     lines.extend(["", "</details>"])
 
     lines.extend(
         [
             "",
-            "## 3. 「高付费 + 评分偏低」潜在痛点机会（中小开发者，评分 ≤ 4.3）",
+            "## 3. 中小开发者细分业务分布（Top 15）",
             "",
-            "已同样排除大公司产品。这类产品已在多个市场证明了用户愿意付钱，但体验/定价/稳定性仍有明显短板，适合优先抓取差评做切入点分析：",
+            "按上榜中小开发者 App 涉及的具体业务频次统计（同一 App 可对应多个标签）：",
             "",
-            "| App 名称 | 开发者 | 主品类 | 覆盖市场数 | 涉及市场 | 最佳排名 | 平均评分 | 最高评论数 |",
+            "| 细分业务 | 涉及 App 数 |",
+            "| :--- | ---: |",
+        ]
+    )
+    for tag, cnt in top_business_tags:
+        lines.append(f"| {tag} | {cnt} |")
+
+    lines.extend(
+        [
+            "",
+            "## 4. 「高付费 + 评分偏低」潜在痛点机会（中小开发者，评分 ≤ 4.3）",
+            "",
+            "这类产品已在多个市场证明了用户愿意付钱，但体验/定价/稳定性仍有明显短板，适合优先抓取差评做切入点分析：",
+            "",
+            "| App 名称 | 细分业务（≤5） | 开发者 | 覆盖市场数 | 涉及市场 | 最佳排名 | 平均评分 | 最高评论数 |",
             "| :--- | :--- | :--- | ---: | :--- | ---: | ---: | ---: |",
         ]
     )
     if pain_candidates:
         for row in pain_candidates:
-            _, name, dev, genre, m_cnt, mkts, best_r, _, avg_rt, max_rc, _ = row
-            dev_str = (dev or "-")[:28]
+            app_id, name, dev, _, m_cnt, mkts, best_r, _, avg_rt, max_rc, _ = row
+            dev_str = (dev or "-")[:24]
             lines.append(
-                f"| {name} | {dev_str} | {genre or '-'} | {m_cnt} | `{mkts}` | #{best_r} | {avg_rt:.2f} | {max_rc or '-'} |"
+                f"| {name} | {fmt_tags(tags_map, str(app_id))} | {dev_str} | {m_cnt} | `{mkts}` | #{best_r} | {avg_rt:.2f} | {max_rc or '-'} |"
             )
     else:
         lines.append("| （暂无满足筛选条件的 App，可适当放宽评分阈值或扩充抓取榜单数量） | - | - | - | - | - | - | - |")
@@ -211,6 +259,7 @@ def main() -> None:
     patterns, blocklist = load_big_company_filter()
     conn = sqlite3.connect(DB_PATH)
     try:
+        tags_map = load_business_tags(conn, max_tags=5)
         n1 = export_csv(
             conn,
             "SELECT * FROM v_latest_rankings ORDER BY country, genre_id, rank",
@@ -221,8 +270,9 @@ def main() -> None:
             EXPORTS_DIR / "opportunity_candidates.csv",
             patterns,
             blocklist,
+            tags_map,
         )
-        report_path = generate_overview(conn, sme_rows, big_rows)
+        report_path = generate_overview(conn, sme_rows, big_rows, tags_map)
     finally:
         conn.close()
 

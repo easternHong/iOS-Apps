@@ -53,6 +53,10 @@ jobs:
           LIMIT="${{ github.event.inputs.limit || '25' }}"
           python3 scripts/collect_charts.py --limit "$LIMIT"
 
+      - name: Classify business sub-categories (<=5 tags/app)
+        if: steps.gate.outputs.run == 'true'
+        run: python3 scripts/classify_apps.py
+
       - name: Export CSV and Markdown overview
         if: steps.gate.outputs.run == 'true'
         run: python3 scripts/export_reports.py

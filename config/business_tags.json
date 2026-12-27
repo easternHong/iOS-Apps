@@ -1,0 +1,156 @@
+{
+  "description": "Business sub-category classification rules (<= 5 tags per App). Name matches weigh 3x, description matches weigh 1x.",
+  "max_tags_per_app": 5,
+  "tags": [
+    {
+      "tag": "存储/照片清理",
+      "name_keywords": ["clean", "cleanup", "cleaner", "swipewipe", "cleanx", "storage", "cleanup:", "クリーナー", "클리너", "清理"],
+      "desc_keywords": ["duplicate photo", "free up storage", "clean up storage", "similar photo", "compress video", "remove duplicate", "phone storage", "delete photos", "junk", "clear space", "speicher bereinigen"]
+    },
+    {
+      "tag": "PDF/文档扫描",
+      "name_keywords": ["scanner", "scan pdf", "doc scanner", "iscanner", "camscanner", "ocr", "adobe scan", "acrobat", "pdf editor", "スキャン", "스캐너", "扫描", "dokumente scannen"],
+      "desc_keywords": ["scan document", "pdf scanner", "ocr", "sign pdf", "merge pdf", "convert to pdf", "edit pdf", "document scanner", "scan receipts"]
+    },
+    {
+      "tag": "发票/报价/收据",
+      "name_keywords": ["invoice", "receipt maker", "quote maker", "estimate", "billing", "請求書", "영수증", "发票", "rechnung"],
+      "desc_keywords": ["create invoice", "send invoice", "receipt maker", "invoice generator", "billing", "contractor", "small business invoice", "freelance invoice", "quote maker"]
+    },
+    {
+      "tag": "打印/传真",
+      "name_keywords": ["printer", "print", "drucker", "fax", "faxfree", "팩스", "プリント", "打印", "传真"],
+      "desc_keywords": ["wireless printer", "airprint", "print document", "send fax", "receive fax", "mobile fax", "fax machine", "print photo"]
+    },
+    {
+      "tag": "快递/包裹追踪",
+      "name_keywords": ["package tracking", "parcel", "pkge", "shipment", "tracker", "宅配", "택배", "快递", "paket"],
+      "desc_keywords": ["track package", "tracking number", "delivery status", "shipment tracking", "parcel tracking", "courier", "fedex", "dhl", "usps"]
+    },
+    {
+      "tag": "AI助手/工作流",
+      "name_keywords": ["ai assistant", "chatgpt", "claude", "gemini", "grok", "perplexity", "copilot", "ai work", "plaud", "ai agent", "ai chat", "chatbot", "aiノート"],
+      "desc_keywords": ["artificial intelligence", "ai assistant", "llm", "summarize meeting", "ai-powered", "chatgpt", "voice summary", "ai note", "ai agent"]
+    },
+    {
+      "tag": "录音/通话/转写",
+      "name_keywords": ["call record", "recording", "recorder", "transcribe", "voice note", "icall", "녹음", "録音", "通话录音", "转写"],
+      "desc_keywords": ["record call", "phone call recording", "speech to text", "transcription", "voice recorder", "audio recording", "meeting transcript", "voice memo"]
+    },
+    {
+      "tag": "VPN/网络隐私",
+      "name_keywords": ["vpn", "proxy", "nordvpn", "expressvpn", "mullvad", "proton vpn", "surfshark", "private relay"],
+      "desc_keywords": ["virtual private network", "hide your ip", "unblock", "secure vpn", "anonymous browsing", "wifi security", "no-logs"]
+    },
+    {
+      "tag": "安全/防骚扰",
+      "name_keywords": ["security", "antivirus", "norton", "mcafee", "spam", "caller id", "app lock", "password", "authenticator", "2fa"],
+      "desc_keywords": ["identity theft", "malware", "phishing", "spam call", "block scam", "password manager", "two-factor", "cybersecurity"]
+    },
+    {
+      "tag": "二维码/条码",
+      "name_keywords": ["qr code", "qr scanner", "qr reader", "barcode", "qrコード", "큐알"],
+      "desc_keywords": ["scan qr", "qr code generator", "barcode scanner", "read qr code"]
+    },
+    {
+      "tag": "远程桌面/投屏",
+      "name_keywords": ["remote desktop", "jump desktop", "rdp", "vnc", "teamviewer", "anydesk", "screen mirror", "remote control"],
+      "desc_keywords": ["remote computer", "connect to your computer", "rdp", "vnc", "control your mac", "control your pc", "ssh client", "screen sharing"]
+    },
+    {
+      "tag": "电视/硬件遥控",
+      "name_keywords": ["tv remote", "universal remote", "roku", "fire tv", "smart remote", "リモコン"],
+      "desc_keywords": ["remote control for tv", "smart tv", "apple tv", "samsung tv", "lg tv", "chromecast"]
+    },
+    {
+      "tag": "云盘/文件传输",
+      "name_keywords": ["cloud storage", "drive", "onedrive", "dropbox", "wetransfer", "pikpak", "transfer files", "backup", "file manager"],
+      "desc_keywords": ["cloud storage", "back up photos", "share large files", "sync files", "file transfer", "online backup", "terabyte"]
+    },
+    {
+      "tag": "记账/预算/AA",
+      "name_keywords": ["budget", "ynab", "expense", "splitwise", "money planner", "finance tracker", "가계부", "家計簿", "记账", "ifinance", "household account"],
+      "desc_keywords": ["track expenses", "monthly budget", "split bills", "spending tracker", "cash flow", "personal finance", "savings goal", "zero-based budget"]
+    },
+    {
+      "tag": "里程/税务/报销",
+      "name_keywords": ["logbook", "driversnote", "mileage", "tax", "deduction", "expensify", "fahrtenbuch"],
+      "desc_keywords": ["mileage tracker", "tax deduction", "gps mileage", "mileage log", "reimbursement", "business trips", "irs compliant", "hmrc", "steuer"]
+    },
+    {
+      "tag": "股票/投资研究",
+      "name_keywords": ["stocks", "tradingview", "investing", "seeking alpha", "prop firm", "trading", "breakout", "stock alert", "portfolio", "株", "주식"],
+      "desc_keywords": ["stock market", "technical analysis", "earnings", "dividend", "etf", "options trading", "charting", "market news", "analyst rating", "watchlist"]
+    },
+    {
+      "tag": "加密货币",
+      "name_keywords": ["crypto", "bitcoin", "kraken", "coinbase", "binance", "ethereum", "defi", "web3"],
+      "desc_keywords": ["cryptocurrency", "buy bitcoin", "blockchain", "cold wallet", "crypto exchange", "bitcoin wallet", "ethereum wallet"]
+    },
+    {
+      "tag": "笔记/待办/日程",
+      "name_keywords": ["notes", "todo", "to-do", "calendar", "planner", "notion", "obsidian", "journal", "diary", "reminder", "task", "メモ", "캘린더"],
+      "desc_keywords": ["note-taking", "task manager", "daily planner", "checklist", "calendar sync", "habit tracker", "to-do list", "schedule"]
+    },
+    {
+      "tag": "邮件/消息/通信",
+      "name_keywords": ["mail", "gmail", "outlook", "email", "messenger", "whatsapp", "telegram", "second number", "phone number", "sms"],
+      "desc_keywords": ["email client", "inbox", "encrypted messaging", "instant messaging", "second phone number", "virtual number", "group chat"]
+    },
+    {
+      "tag": "办公/会议/协作",
+      "name_keywords": ["word", "excel", "powerpoint", "zoom", "teams", "slack", "workplace", "docs", "sheets", "office", "meeting"],
+      "desc_keywords": ["video conferencing", "spreadsheets", "presentations", "team collaboration", "word processor", "business meetings"]
+    },
+    {
+      "tag": "营销/社媒自动化",
+      "name_keywords": ["manychat", "social media", "scheduler", "bio link", "linktree", "crm", "lead", "marketing"],
+      "desc_keywords": ["automate dm", "instagram automation", "social media management", "customer engagement", "lead generation", "crm", "marketing campaign"]
+    },
+    {
+      "tag": "招聘/职场",
+      "name_keywords": ["linkedin", "job search", "career", "resume", "cv maker", "indeed", "転職", "채용"],
+      "desc_keywords": ["find jobs", "resume builder", "professional network", "job board", "recruiter", "cover letter"]
+    },
+    {
+      "tag": "字体/贴纸/美化",
+      "name_keywords": ["fonts", "sticker", "emoji", "widget", "wallpaper", "theme", "keyboard", "icon", "フォント"],
+      "desc_keywords": ["custom fonts", "keyboard themes", "stickers", "home screen widget", "lock screen", "aesthetic"]
+    },
+    {
+      "tag": "视频/图片编辑",
+      "name_keywords": ["capcut", "video editor", "photo editor", "filter", "camera", "collage", "retouch", "youtube"],
+      "desc_keywords": ["edit video", "remove background", "photo filter", "video maker", "watermark", "ai photo", "enhance photo"]
+    },
+    {
+      "tag": "教育/语言学习",
+      "name_keywords": ["duolingo", "learn", "language", "study", "flashcard", "translate", "translator", "dictionary", "英語", "번역"],
+      "desc_keywords": ["learn languages", "vocabulary", "pronunciation", "translate text", "tutor", "quiz", "spaced repetition"]
+    },
+    {
+      "tag": "社交/约会",
+      "name_keywords": ["dating", "tinder", "hinge", "bumble", "chat with friends", "meet", "match", "instagram", "snapchat", "tiktok"],
+      "desc_keywords": ["dating app", "meet singles", "swipe", "soulmate", "live stream", "short video", "social network"]
+    },
+    {
+      "tag": "影音/流媒体",
+      "name_keywords": ["disney+", "netflix", "spotify", "music", "podcast", "audiobook", "streaming", "tv+"],
+      "desc_keywords": ["watch movies", "tv shows", "stream music", "original series", "ad-free listening"]
+    },
+    {
+      "tag": "实用小工具/订阅",
+      "name_keywords": ["utility", "toolbox", "calculator", "converter", "timer", "compass", "speed test", "wifi", "weather", "battery"],
+      "desc_keywords": ["unit converter", "speed test", "weather forecast", "countdown", "widget", "battery health"]
+    },
+    {
+      "tag": "电商/商业经营",
+      "name_keywords": ["shop", "store", "pos", "inventory", "seller", "ecommerce", "shopify", "business"],
+      "desc_keywords": ["point of sale", "inventory management", "track sales", "small business owner", "online store", "orders"]
+    },
+    {
+      "tag": "B2B/专业垂直",
+      "name_keywords": ["pro", "enterprise", "workspace", "signature", "esign", "e-sign", "contract", "timesheet"],
+      "desc_keywords": ["sign documents", "electronic signature", "time tracking", "client management", "workflow automation", "compliance", "audit"]
+    }
+  ]
+}

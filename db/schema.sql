@@ -113,6 +113,19 @@ CREATE TABLE IF NOT EXISTS reviews (
 
 CREATE INDEX IF NOT EXISTS idx_reviews_app_rating ON reviews(app_id, rating);
 
+-- App 细分业务标签表（每个 App 最多 5 个标签，区分具体业务）
+CREATE TABLE IF NOT EXISTS app_business_tags (
+    app_id      TEXT NOT NULL,
+    tag         TEXT NOT NULL,
+    confidence  REAL NOT NULL DEFAULT 1.0,
+    source      TEXT NOT NULL DEFAULT 'auto',   -- auto / manual
+    updated_at  TEXT NOT NULL,
+    PRIMARY KEY (app_id, tag),
+    FOREIGN KEY (app_id) REFERENCES apps(app_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_app_business_tags_tag ON app_business_tags(tag);
+
 -- 用户需求与痛点归档表（人工或脚本提炼后的结构化需求）
 CREATE TABLE IF NOT EXISTS user_needs (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
